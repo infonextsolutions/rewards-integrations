@@ -3,28 +3,39 @@ const logger = require('../../utils/logger');
 
 class FirebaseService {
   constructor() {
-    this.apiKey = process.env.FIREBASE_API_KEY;
+    this.apiSecret = process.env.FIREBASE_MEASUREMENT_PROTOCOL_SECRET || process.env.FIREBASE_API_KEY;
     this.projectId = process.env.FIREBASE_PROJECT_ID;
     this.measurementId = process.env.FIREBASE_MEASUREMENT_ID;
     this.baseURL = `https://www.google-analytics.com`;
   }
 
+  generateClientId(userId = null) {
+    if (userId) {
+      return `user_${userId}_${Date.now()}`;
+    }
+    return `${Date.now()}.${Math.random().toString(36).substr(2, 9)}`;
+  }
+
   async trackEvent(eventData) {
     try {
+      if (!this.apiSecret || !this.measurementId) {
+        throw new Error('Firebase Analytics not properly configured. Missing API secret or Measurement ID.');
+      }
+
       const payload = {
-        client_id: eventData.clientId,
+        client_id: eventData.clientId || this.generateClientId(),
         events: [{
           name: eventData.eventName,
           params: {
             ...eventData.parameters,
             engagement_time_msec: eventData.engagementTime || 100,
-            session_id: eventData.sessionId
+            session_id: eventData.sessionId || `session_${Date.now()}`
           }
         }]
       };
 
       const response = await axios.post(
-        `${this.baseURL}/mp/collect?measurement_id=${this.measurementId}&api_secret=${this.apiKey}`,
+        `${this.baseURL}/mp/collect?measurement_id=${this.measurementId}&api_secret=${this.apiSecret}`,
         payload,
         {
           headers: {
@@ -53,7 +64,7 @@ class FirebaseService {
       };
 
       const response = await axios.post(
-        `${this.baseURL}/mp/collect?measurement_id=${this.measurementId}&api_secret=${this.apiKey}`,
+        `${this.baseURL}/mp/collect?measurement_id=${this.measurementId}&api_secret=${this.apiSecret}`,
         payload,
         {
           headers: {
@@ -87,7 +98,7 @@ class FirebaseService {
       };
 
       const response = await axios.post(
-        `${this.baseURL}/mp/collect?measurement_id=${this.measurementId}&api_secret=${this.apiKey}`,
+        `${this.baseURL}/mp/collect?measurement_id=${this.measurementId}&api_secret=${this.apiSecret}`,
         payload,
         {
           headers: {
@@ -118,7 +129,7 @@ class FirebaseService {
       };
 
       const response = await axios.post(
-        `${this.baseURL}/mp/collect?measurement_id=${this.measurementId}&api_secret=${this.apiKey}`,
+        `${this.baseURL}/mp/collect?measurement_id=${this.measurementId}&api_secret=${this.apiSecret}`,
         payload,
         {
           headers: {

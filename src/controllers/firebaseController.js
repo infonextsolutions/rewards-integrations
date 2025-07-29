@@ -157,7 +157,7 @@ class FirebaseController {
 
       // Test Firebase configuration
       const testEventData = {
-        clientId: 'config-test-' + Date.now(),
+        clientId: this.firebaseService.generateClientId('config_test'),
         eventName: 'configuration_test',
         parameters: {
           test_source: 'admin_panel',
@@ -165,7 +165,7 @@ class FirebaseController {
           rate_limit_status: `${rateLimitCheck.currentCount}/${rateLimitCheck.limit}`
         },
         engagementTime: 100,
-        sessionId: 'config-test-session'
+        sessionId: 'config-test-session-' + Date.now()
       };
 
       const result = await this.firebaseService.trackEvent(testEventData);
@@ -173,7 +173,7 @@ class FirebaseController {
       res.json({
         success: true,
         data: {
-          apiKey: this.firebaseService.apiKey ? this.firebaseService.apiKey.substring(0, 10) + '...' : 'Not configured',
+          apiSecret: this.firebaseService.apiSecret ? this.firebaseService.apiSecret.substring(0, 10) + '...' : 'Not configured',
           projectId: this.firebaseService.projectId || 'Not configured',
           measurementId: this.firebaseService.measurementId || 'Not configured',
           testResult: result,
@@ -207,10 +207,11 @@ class FirebaseController {
           success: false,
           error: error.message,
           troubleshooting: {
-            apiKey: 'Check FIREBASE_API_KEY in .env file',
+            apiSecret: 'Check FIREBASE_MEASUREMENT_PROTOCOL_SECRET in .env file',
             projectId: 'Verify FIREBASE_PROJECT_ID matches your Firebase project',
             measurementId: 'Ensure FIREBASE_MEASUREMENT_ID is correct from Google Analytics',
-            permissions: 'Make sure Google Analytics Data API is enabled'
+            permissions: 'Make sure Google Analytics Data API is enabled',
+            dataDelay: 'Real-time reports show within minutes, standard reports take 24-48 hours'
           }
         });
       }
@@ -223,7 +224,7 @@ class FirebaseController {
         success: true,
         data: {
           currentConfiguration: {
-            apiKey: this.firebaseService.apiKey ? this.firebaseService.apiKey.substring(0, 10) + '...' : 'Not configured',
+            apiSecret: this.firebaseService.apiSecret ? this.firebaseService.apiSecret.substring(0, 10) + '...' : 'Not configured',
             projectId: this.firebaseService.projectId || 'Not configured',
             measurementId: this.firebaseService.measurementId || 'Not configured'
           },
@@ -281,14 +282,15 @@ class FirebaseController {
             steps: [
               '1. Create Firebase project at https://console.firebase.google.com',
               '2. Enable Google Analytics for your project',
-              '3. Go to Project Settings > General > Web API Key',
-              '4. Copy your Web API Key to FIREBASE_API_KEY',
-              '5. Copy your Project ID to FIREBASE_PROJECT_ID',
-              '6. Go to Google Analytics > Admin > Data Streams > Web',
-              '7. Copy Measurement ID to FIREBASE_MEASUREMENT_ID'
+              '3. Go to Analytics > Data Streams > Web > Click your stream',
+              '4. Scroll to "Measurement Protocol API secrets"',
+              '5. Create new secret or use existing one',
+              '6. Copy the API secret to FIREBASE_MEASUREMENT_PROTOCOL_SECRET',
+              '7. Copy your Project ID to FIREBASE_PROJECT_ID',
+              '8. Copy Measurement ID (G-XXXXXXXXXX) to FIREBASE_MEASUREMENT_ID'
             ],
             requiredEnvVars: [
-              'FIREBASE_API_KEY=your_web_api_key',
+              'FIREBASE_MEASUREMENT_PROTOCOL_SECRET=your_measurement_protocol_secret',
               'FIREBASE_PROJECT_ID=your_project_id',
               'FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX'
             ]
